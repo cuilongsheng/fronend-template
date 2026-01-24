@@ -1,0 +1,44 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+set -e
+
+if [ -f "pnpm-lock.yaml" ]; then
+  RUNNER="pnpm"
+elif [ -f "yarn.lock" ]; then
+  RUNNER="yarn"
+else
+  RUNNER="npm"
+fi
+
+echo "🔧 Running pre-push hooks with $RUNNER"
+
+if [ -n "$SKIP_HUSKY" ]; then
+  echo "⚠️  Skipping pre-push hook"
+  exit 0
+fi
+
+MAX_RETRIES=2
+COUNT=0
+
+run_lint_push() {
+  "$RUNNER" lint --timeout 60
+  # 可在这里加测试 / 构建
+  # "$RUNNER" test --timeout 120
+}
+
+until [ $COUNT -ge $((MAX_RETRIES+1)) ]; do
+  if run_lint_push; then
+    echo "✅ pre-push checks passed"
+    break
+  else
+    COUNT=$((COUNT+1))
+    echo "⚠️ pre-push failed, retry $COUNT/$MAX_RETRIES"
+    sleep 1
+  fi
+done
+
+if [ $COUNT -gt $MAX_RETRIES ]; then
+  echo "❌ pre-push failed after $MAX_RETRIES retries"
+  exit 1
+fi

@@ -1,0 +1,49 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+set -e
+
+# 自动检测包管理器
+if [ -f "pnpm-lock.yaml" ]; then
+  RUNNER="pnpm"
+elif [ -f "yarn.lock" ]; then
+  RUNNER="yarn"
+else
+  RUNNER="npm"
+fi
+
+echo "🔧 Running pre-commit lint-staged with $RUNNER"
+
+# 紧急跳过
+if [ -n "$SKIP_HUSKY" ]; then
+  echo "⚠️  Skipping pre-commit hooks"
+  exit 0
+fi
+
+# 最大重试次数
+MAX_RETRIES=2
+COUNT=0
+
+run_lint() {
+  if [ -n "$CI" ]; then
+    "$RUNNER" lint-staged --concurrent false --cache --timeout 60
+  else
+    "$RUNNER" lint-staged --cache --timeout 60
+  fi
+}
+
+until [ $COUNT -ge $((MAX_RETRIES+1)) ]; do
+  if run_lint; then
+    echo "✅ lint-staged passed"
+    break
+  else
+    COUNT=$((COUNT+1))
+    echo "⚠️ lint-staged failed, retry $COUNT/$MAX_RETRIES"
+    sleep 1
+  fi
+done
+
+if [ $COUNT -gt $MAX_RETRIES ]; then
+  echo "❌ lint-staged failed after $MAX_RETRIES retries"
+  exit 1
+fi

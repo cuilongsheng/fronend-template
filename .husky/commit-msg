@@ -1,0 +1,42 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+set -e
+
+if [ -f "pnpm-lock.yaml" ]; then
+  RUNNER="pnpm"
+elif [ -f "yarn.lock" ]; then
+  RUNNER="yarn"
+else
+  RUNNER="npm"
+fi
+
+echo "🔧 Running commit-msg check with $RUNNER"
+
+if [ -n "$SKIP_HUSKY" ]; then
+  echo "⚠️  Skipping commit-msg hook"
+  exit 0
+fi
+
+MAX_RETRIES=2
+COUNT=0
+
+run_commitlint() {
+  "$RUNNER" commitlint --edit "$1" --timeout 30
+}
+
+until [ $COUNT -ge $((MAX_RETRIES+1)) ]; do
+  if run_commitlint "$1"; then
+    echo "✅ commitlint passed"
+    break
+  else
+    COUNT=$((COUNT+1))
+    echo "⚠️ commitlint failed, retry $COUNT/$MAX_RETRIES"
+    sleep 1
+  fi
+done
+
+if [ $COUNT -gt $MAX_RETRIES ]; then
+  echo "❌ commitlint failed after $MAX_RETRIES retries"
+  exit 1
+fi
