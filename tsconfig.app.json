@@ -42,7 +42,7 @@
       "@utils/*": ["utils/*"]
     }
   },
-  "include": ["src/**/*", "types/**/*", "*.ts", "*.tsx", "src/types/**/*.d.ts"],
+  "include": ["src/**/*", "types/**/*", "*.ts", "*.tsx", "src/types/**/*.d.ts", "build/createManualChunks.ts"],
   "exclude": [
     "node_modules",
     "dist",

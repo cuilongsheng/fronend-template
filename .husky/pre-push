@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
+# . "$(dirname -- "$0")/_/husky.sh"
 
 set -e
 
@@ -22,7 +22,7 @@ MAX_RETRIES=2
 COUNT=0
 
 run_lint_push() {
-  "$RUNNER" lint --timeout 60
+  "$RUNNER" lint
   # 可在这里加测试 / 构建
   # "$RUNNER" test --timeout 120
 }

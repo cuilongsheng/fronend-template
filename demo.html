@@ -1,0 +1,55 @@
+<!-- test-ws.html -->
+<!DOCTYPE html>
+<html>
+<body>
+  <button onclick="testNativeWebSocket()">测试原生WebSocket</button>
+  <button onclick="testSocketIO()">测试Socket.io</button>
+  <div id="log"></div>
+  
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const log = (msg) => {
+      document.getElementById('log').innerHTML += `<div>${new Date().toLocaleTimeString()}: ${msg}</div>`;
+      console.log(msg);
+    };
+    
+    async function testNativeWebSocket() {
+      const ticket = 'ticket_bc6f9a88-8d95-4369-926d-02cd5983eb65_1770285929078'; // 替换为你的ticket
+      const ws = new WebSocket(`ws://localhost:3001/?ticket=${ticket}`);
+      
+      ws.onopen = () => log('✅ 原生WebSocket连接成功');
+      ws.onmessage = (e) => log(`📨 收到: ${e.data}`);
+      ws.onerror = (e) => log(`❌ 错误: ${e}`);
+      ws.onclose = () => log('🔌 关闭');
+    }
+    
+    async function testSocketIO() {
+      const ticket = 'ticket_bc6f9a88-8d95-4369-926d-02cd5983eb65_1770285929078'; // 替换为你的ticket
+      
+      // 尝试不同的路径
+      const paths = [
+        '',
+        '/socket.io',
+        '/ws'
+      ];
+      
+      for (const path of paths) {
+        const socket = io(`http://localhost:3001${path}`, {
+          query: { ticket },
+          transports: ['websocket', 'polling']
+        });
+        
+        socket.on('connect', () => {
+          log(`✅ Socket.io连接成功，路径: ${path}`);
+          socket.disconnect();
+        });
+        
+        socket.on('connect_error', (error) => {
+          log(`❌ 路径${path}失败: ${error.message}`);
+          socket.disconnect();
+        });
+      }
+    }
+  </script>
+</body>
+</html>

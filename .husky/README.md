@@ -16,6 +16,8 @@ pnpm add -D \
 pnpm exec husky init
 ```
 
+# 新版本不需要\_文件夹了 最简单的就是如下配置（统一 husky、pnpm 版本即可）
+
 - package.json 中加入："prepare": "husky install"
 
 # 配置每一个 Hook
@@ -24,7 +26,6 @@ pnpm exec husky init
 
   ```
     #!/usr/bin/env sh
-    . "$(dirname -- "$0")/_/husky.sh"
 
     pnpm lint-staged
   ```
@@ -34,7 +35,6 @@ pnpm exec husky init
 
   ```
     #!/usr/bin/env sh
-    . "$(dirname -- "$0")/_/husky.sh"
 
     pnpm commitlint --edit "$1"
   ```
@@ -51,7 +51,6 @@ pnpm exec husky init
 
   ```
     #!/usr/bin/env sh
-    . "$(dirname -- "$0")/_/husky.sh"
 
     pnpm lint
   ```

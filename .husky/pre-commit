@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
+# . "$(dirname -- "$0")/_/husky.sh"
 
 set -e
 
@@ -26,9 +26,9 @@ COUNT=0
 
 run_lint() {
   if [ -n "$CI" ]; then
-    "$RUNNER" lint-staged --concurrent false --cache --timeout 60
+    "$RUNNER" lint-staged --concurrent false
   else
-    "$RUNNER" lint-staged --cache --timeout 60
+    "$RUNNER" lint-staged
   fi
 }
 

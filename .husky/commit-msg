@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
+# . "$(dirname -- "$0")/_/husky.sh"
 
 set -e
 
@@ -22,7 +22,7 @@ MAX_RETRIES=2
 COUNT=0
 
 run_commitlint() {
-  "$RUNNER" commitlint --edit "$1" --timeout 30
+  "$RUNNER" commitlint --edit "$1"
 }
 
 until [ $COUNT -ge $((MAX_RETRIES+1)) ]; do

@@ -41,7 +41,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
+.cursorrules
 # Mac
 .DS_Store
 
